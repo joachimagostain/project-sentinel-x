@@ -125,7 +125,7 @@ project-sentinel-x/
 ├── serve.ps1                  Zero-dependency local dev server (Windows)
 ├── package.json               Scripts for when Node is installed
 ├── README.md  LICENSE
-├── assets/icons/              favicon.svg
+├── assets/icons/              favicon-16/32.png · apple-touch-icon.png · brand-mark.png
 ├── css/
 │   ├── main.css               Design tokens, base, layout
 │   ├── components.css         Cards, badges, buttons, tables
