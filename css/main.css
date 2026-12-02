@@ -54,6 +54,10 @@
   /* Type */
   --font-sans: "Inter", "Segoe UI", system-ui, -apple-system, Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", Consolas, "SFMono-Regular", Menlo, monospace;
+  /* Brand wordmark typography (top-left "JOACHIM'S SENTINEL X"); reused by the Overview title and tagline. */
+  --font-brand: var(--font-sans);
+  --brand-weight: 750;
+  --brand-tracking: .14em;
 
   /* Spacing / shape */
   --r-sm: 6px;
@@ -123,9 +127,9 @@ code, kbd, pre { font-family: var(--font-mono); font-size: .9em; }
 }
 .brand {
   display: inline-flex; align-items: center; gap: 10px;
-  color: var(--text-1); text-decoration: none; font-weight: 750; letter-spacing: .14em; font-size: .95rem;
+  color: var(--text-1); text-decoration: none; font-family: var(--font-brand); font-weight: var(--brand-weight); letter-spacing: var(--brand-tracking); font-size: .95rem;
 }
-.brand-mark { color: var(--cyan); filter: drop-shadow(0 0 6px var(--accent-glow)); }
+.brand-mark { display: block; flex: 0 0 auto; width: 28px; height: 28px; border-radius: 50%; object-fit: cover; filter: drop-shadow(0 0 6px var(--accent-glow)); }
 .brand-x { color: var(--cyan); margin-left: 4px; }
 /* Two-line wordmark: "Joachim's" above "SENTINEL X", so it fits the top bar on phones too. */
 .brand-text { display: inline-grid; line-height: 1.05; }
