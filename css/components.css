@@ -168,7 +168,9 @@
   font: inherit; font-size: .88rem;
 }
 .input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; border-color: transparent; }
-select.input { padding-right: 28px; }
+/* min-width/max-width: WebKit (Safari) sizes a <select> to its longest option, which pushed the
+   Detections playground 43 px past 360–430 px phones; this lets layouts shrink it to fit. */
+select.input { padding-right: 28px; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
 input[type="date"].input { color-scheme: dark; }
 
 /* ---------- Filter bar ---------- */
