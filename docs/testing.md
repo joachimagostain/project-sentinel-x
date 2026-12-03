@@ -278,7 +278,9 @@ Branch `feature/typography-performance`, pull request #3. Timings were measured 
 | 163 | Wide-font emulation on every route **and every tab** (40 views) at all 12 sizes = 480 views | ❌ Packet explorer "Acknowledgment number" (1280); SIEM Pipeline values (1280); Detections Coverage table 303–323 px in a 286–316 px column at 360–390 px, **also with normal fonts** → ✅ all fixed; ✅ 480 views clean. Pipeline "→" connectors sit outside their cards by design (not a bug) |
 | 164 | CI responsive sweep now checks every tab, not just the default one | ✅ the Coverage-table bug escaped because it was on a non-default tab |Not covered: Safari itself (no macOS here; CI's WebKit engine is the closest stand-in), real phones and tablets (sizes were emulated), and certificate or image-enlargement features (Sentinel X has none).
 | 165 | CI WebKit: browser download stalled 30 min on GitHub's runner (before any test ran) | Infrastructure → cancelled and re-ran the job; download then took normal time |
-| 166 | CI WebKit (Safari engine) at 360–430 px: Detections Rule playground dropdown sized to its longest option (365 px), page scrolled sideways up to 43 px | ❌ real Safari/iPhone bug; Chromium and Firefox shrink selects → first fix (`min-width: 0; max-width: 100%`) not enough: CI showed the page still 403 px = dropdown offset + its option text, so WebKit counts the text as page width → `overflow: hidden` on the select was ignored by WebKit too → select wrapped in `.select-clip` (an ordinary clipping box): WebKit page overflow gone; a first version used a 3 px negative margin that the overflow check rightly flagged → no margin, focus ring drawn inside the edge |## Move to new accounts — 2026-12-03 (v1.2.2)
+| 166 | CI WebKit (Safari engine) at 360–430 px: Detections Rule playground dropdown sized to its longest option (365 px), page scrolled sideways up to 43 px | ❌ real Safari/iPhone bug; Chromium and Firefox shrink selects → first fix (`min-width: 0; max-width: 100%`) not enough: CI showed the page still 403 px = dropdown offset + its option text, so WebKit counts the text as page width → `overflow: hidden` on the select was ignored by WebKit too → select wrapped in `.select-clip` (an ordinary clipping box): WebKit page overflow gone; a first version used a 3 px negative margin that the overflow check rightly flagged → no margin, focus ring drawn inside the edge |
+
+## Move to new accounts — 2026-12-03 (v1.2.2)
 
 New repo <https://github.com/joachimagostain/project-sentinel-x> (full history, 35 commits) and new site <https://joachimcybersecurity.netlify.app> (new Netlify account). The previous repo and site stay online, unchanged.
 
@@ -293,6 +295,28 @@ New repo <https://github.com/joachimagostain/project-sentinel-x> (full history, 
 | 176 | `/api/ioc` on the new site | ✅ documentation and private IPs `lookup:false` (never sent upstream); public IP and domain → each provider `not-configured`; bad input 400; POST 405; lookups `no-store` |
 | 177 | Fresh Chrome profile: 21 routes, 187 clicks, 12 exports, search, 3 themes, eyebrows | ✅ all pages OK, 21/21 eyebrows in brand typography, 0 console errors / failed requests / CSP violations from the app (3 messages from Netlify's injected badge script, as on the old site) |
 | 178 | Cold-cache timing on the new site (fresh profile, 2-thread PC) | ✅ clicks after 2.5 s: slowest 953 ms, 4.2 s for 19 pages, 20 requests; after 6 s: slowest 314 ms, 1.5 s, 13 requests |
+
+## Final favicon and brand icon — 2026-12-04 (v1.2.3)
+
+Source: the supplied 500 × 500 PNG (transparent background: 51.5 % of pixels fully transparent, all four corners alpha 0).
+Every check below ran in Chrome or Edge on this PC; tablet and phone sizes are browser emulation, not real devices.
+
+| # | Check | Result |
+|---|---|---|
+| 179 | Live icons before the change | ❌ favicons and brand icon were the earlier photo clipped to a circle with an opaque grey area behind the figure (top-centre pixel RGB 62, 63, 69); CSS also clipped `.brand-mark` to a circle |
+| 180 | New icons: favicon 16 and 32, Apple touch 180, brand icon 96, scaled from the whole PNG (no crop, no redraw) | ✅ corners alpha 0, 44–51 % fully transparent; no halo on dark, light or checkerboard backgrounds (zoomed visual check) |
+| 181 | `.brand-mark` CSS | ✅ circle clip removed (`border-radius: 0`, `object-fit: contain`); still 28 × 28, centred with the wordmark (both centres at y = 27.5 px), same glow as before |
+| 182 | Cache busting | ✅ icon URLs carry `?v=1.2.3` (`/assets/*` is cached 7 days); pre-deploy check now ignores `?query` when checking that files exist |
+| 183 | Local suite in Chrome and in Edge: unit tests, 21 routes × 3 themes accessibility audit, 12 sizes × every tab | ✅ all checks passed in both |
+| 184 | CI on pull requests #1 and #2 (pre-deploy, Sigma, Chromium, Firefox, WebKit) and Netlify header/redirect rules | ✅ all passed |
+| 185 | Live `/favicon.ico` | ❌ Netlify's own default icon (15 KB) because the site had none → ✅ added `favicon.ico` (16/32/48, transparent, same PNG, 6.9 KB); live file identical to the repo |
+| 186 | Live icon files after deploy | ✅ all four PNGs 200 `image/png`, byte-identical to the repo; index.html and `main.css` live with the new references and rule |
+| 187 | Live click-through at 1440 × 900, 768 × 1024 and 390 × 844 (emulated phone with touch): 21 routes, 187 clicks, 12 exports, search, 3 themes, eyebrows | ✅ at each size: 21/21 routes, 21/21 eyebrows in brand typography, no sideways scroll, no blank views, 0 broken images, 0 console errors, failed requests or CSP violations from the app (3 from Netlify's badge script); menu drawer opens and closes with Escape on tablet and phone |
+| 188 | Event drawer with real clicks and keys (live) | ✅ opens, focus inside, closes with Escape, ✕ and backdrop click, focus returns to its button |
+| 189 | Favicon requests over 10 navigations (Chrome DevTools protocol) | ✅ downloaded once, then 11 cache hits: Chrome re-reads it per navigation from cache, no extra network traffic |
+| 190 | Cold load, 3 fresh profiles, 1440 × 900 | ✅ Overview rendered at 2.3, 2.4 and 3.5 s; first contentful paint 1.6–1.7 s; 26 requests; most of the time is the first server response (0.8–1.5 s) |
+| 191 | Navigation between modules after the Overview had been open 6 s | ✅ median 104–113 ms, slowest 0.7–1.0 s, across the three sizes |
+
 ## Not yet performed
 | 167 | Cold-cache timing on live v1.2 (fresh browser profile per run; Chrome; this PC: 2 CPU threads) | ❌ idle prefetch never ran: 2 threads set `html.perf-lite` (meant for the animation) and prefetch was skipped on perf-lite. After 2.5 s: slowest 806–922 ms, 63 requests at click time, 6.8–7.9 s for 19 pages |
 | 168 | Fix: prefetch skipped only on data-saver / 2G; all module code requested in the first idle moment; modules warmed 3 at a time (1 on perf-lite); unit tests for both | ✅ CI on pull request #4 (Chromium, Firefox, WebKit) |
@@ -312,3 +336,4 @@ New repo <https://github.com/joachimagostain/project-sentinel-x> (full history, 
 | Independent penetration test or DAST scan (e.g. OWASP ZAP baseline) | ⏳ optional, after deployment |
 | Scheduled re-run of link and claim checks (advisories get updated, as AA23-320A was) | ⏳ `source-checks.yml` on GitHub; not yet run |
 | Real provider responses through `/api/ioc` (needs API keys set in Netlify) | ⏳ when keys are added |
+| Real Safari on macOS / iPhone and real phones and tablets (only the WebKit engine in CI and emulated sizes so far); home-screen icon on iOS, which draws transparent areas of `apple-touch-icon.png` as black | ⏳ manual, on a device |
