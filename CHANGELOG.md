@@ -2,6 +2,13 @@
 
 Versions follow the build phases. Dates are UTC.
 
+## 1.2.4 — 2026-12-04 · CVE refresh on demand
+- Daily CVE snapshot schedule turned off: each snapshot commit redeployed the site and used Netlify build
+  credits (the old account ran out). The workflow still runs by hand (Actions → Refresh CVE snapshot)
+- CVE page: the snapshot's date and age are shown as information at any age, no longer as an error alert
+  after 7 days; past 7 days it adds that the snapshot is updated by hand
+- About page, README and docs say "on demand" instead of "daily"
+
 ## 1.2.3 — 2026-12-04 · Transparent favicon and brand icon
 - Favicons (16, 32), Apple touch icon (180) and the top-left brand icon regenerated from the supplied
   transparent PNG (500 × 500): whole image, scaled only, alpha kept; no circular crop or background

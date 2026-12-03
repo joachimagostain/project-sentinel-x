@@ -88,7 +88,7 @@ public source) or **Lab result**. It does not ingest live telemetry from any org
   documentation indicators sent upstream, allow-listed hosts, normalised minimal output, CDN caching, privacy-
   conscious logging). The Threat Intelligence "Live lookup" tab uses it and explains when it is not configured
 - **Automation** (`.github/workflows/`): CI runs a pre-deploy check, the test suite and route smoke tests in
-  Chromium, Firefox and WebKit, plus `sigma check`; a daily workflow refreshes the CVE snapshot; a weekly
+  Chromium, Firefox and WebKit, plus `sigma check`; a manual workflow refreshes the CVE snapshot; a weekly
   workflow re-checks every source link and claim
 - **Source checks**: `tools/check-links.ps1` (every URL resolves) and `tools/check-claims.ps1`
   (each source still contains the phrases our facts rely on)
@@ -134,7 +134,7 @@ See [docs/architecture.md](docs/architecture.md) for the system diagram, sitemap
 
 ```
 Browser ── app.js → router.js → views/* → utils/dom.js
-              ├── data-service.js ──► /data/*.json (CDN; CVE snapshot refreshed daily by GitHub Actions)
+              ├── data-service.js ──► /data/*.json (CDN; CVE snapshot refreshed on demand by GitHub Actions)
               └── ioc-lookup.js ────► /api/ioc Netlify Function ──► AbuseIPDB · VirusTotal · OTX
 ```
 
@@ -150,7 +150,7 @@ Browser ── app.js → router.js → views/* → utils/dom.js
 | Data | Static JSON validated by tests; CVE snapshot from CISA KEV, NVD and FIRST EPSS | Reproducible; every external fact carries its source and date |
 | Detection content | Sigma rules (YAML), an in-browser Sigma evaluator, pySigma `sigma check` in CI | Rules are executable and verified against the logs they should match |
 | Testing | In-browser test runner (135 tests), Playwright 1.49 driver, DOM-based accessibility audit | Same tests run locally and in CI in Chromium, Firefox and WebKit |
-| Automation | GitHub Actions pinned to commit SHAs (CI, daily CVE refresh, weekly source checks); PowerShell tooling | Supply-chain hygiene; content is re-verified on a schedule |
+| Automation | GitHub Actions pinned to commit SHAs (CI, on-demand CVE refresh, weekly source checks); PowerShell tooling | Supply-chain hygiene; content is re-verified on a schedule |
 | Hosting | Netlify (static + functions), deployed from `main` | Security headers and redirects defined in `netlify.toml`, in version control |
 
 ## Verified results
@@ -227,9 +227,9 @@ tests/      index.html · test-runner.js · *.test.js · a11y-audit.js · run-in
 - The IOC lookup function is deployed but has no provider API keys set, so it has not yet returned real
   provider data. Its provider handling was tested against simulated responses that follow each API's
   documented fields.
-- The CVE snapshot is a point-in-time copy (generated 2026-11-22). The daily workflow refreshes it; to refresh
-  by hand: `powershell -ExecutionPolicy Bypass -File .\tools\update-cve-snapshot.ps1`. The page warns when the
-  data is more than 7 days old. The prioritisation tiers are a teaching model, not an industry standard.
+- The CVE snapshot is a point-in-time copy; the page shows its date and age. It is refreshed on demand, not on
+  a schedule (each refresh redeploys and uses Netlify build credits): Actions → Refresh CVE snapshot → Run
+  workflow, or locally `powershell -ExecutionPolicy Bypass -File .\tools\update-cve-snapshot.ps1`. The prioritisation tiers are a teaching model, not an industry standard.
 - The segmentation simulator is a simplified model of policy decisions, not a firewall emulator.
 - The Sigma evaluator implements a documented subset of the specification (no aggregations, correlation
   rules or base64/windash modifiers).

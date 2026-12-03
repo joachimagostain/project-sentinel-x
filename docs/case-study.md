@@ -43,7 +43,7 @@ It exists because AbuseIPDB, VirusTotal and OTX keys must never reach the browse
 | SIEM pipeline (`js/siem/`) | Parsers for 7 log formats, ECS-style normalisation, a query language with deep links, enrichment, 8 tunable correlation rules |
 | Packet builder (`js/network/packets.js`) | Builds real Ethernet/IPv4/TCP/UDP/DNS bytes with verified checksums |
 | Policy simulator (`js/network/policy.js`) | Evaluates as-was, segmented and Zero Trust policies against the attack paths and the legitimate flows |
-| CVE pipeline (`tools/update-cve-snapshot.ps1`) | Joins CISA KEV, NVD CVE API 2.0 and FIRST EPSS into a dated snapshot; refreshed daily by GitHub Actions |
+| CVE pipeline (`tools/update-cve-snapshot.ps1`) | Joins CISA KEV, NVD CVE API 2.0 and FIRST EPSS into a dated snapshot; refreshed on demand by GitHub Actions |
 | IOC proxy (`netlify/lib/ioc-core.mjs`) | Validates and classifies indicators, never sends private or documentation addresses upstream, allow-lists provider hosts, caps response size, normalises output |
 | Test harness (`tests/`) | 135 in-browser tests, a Playwright driver and a DOM-based accessibility audit run on every route and tab |
 

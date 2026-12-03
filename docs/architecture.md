@@ -195,7 +195,7 @@ Wireshark/tshark, CyberChef, TheHive/Cortex, MISP, Atomic Red Team (lab-only val
 | All 10 modules rendering curated/simulated data | ✅ | |
 | Search, filters, sorting, charts, CSV/JSON export | ✅ (client-side) | |
 | Sigma rule viewer, log parsing demo | ✅ (parsing runs in the browser) | |
-| KEV / ATT&CK data refreshed daily | ✅ via GitHub Action committing snapshots | |
+| KEV / EPSS / NVD data refreshed | ✅ on demand, via a GitHub Action committing the snapshot | Daily schedule turned off in 1.2.4 (Netlify build credits) |
 | On-demand IOC lookup (AbuseIPDB, VT, OTX) | ❌ keys would leak | ✅ Netlify Function |
 | NVD queries with API key | ❌ | ✅ Function |
 | User accounts, saved case notes | ❌ | ✅ + DB (e.g. Netlify DB/Supabase) — *not planned* |
