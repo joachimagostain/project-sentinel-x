@@ -2,6 +2,12 @@
 
 Versions follow the build phases. Dates are UTC.
 
+## 1.2.3 — 2026-12-04 · Transparent favicon and brand icon
+- Favicons (16, 32), Apple touch icon (180) and the top-left brand icon regenerated from the supplied
+  transparent PNG (500 × 500): whole image, scaled only, alpha kept; no circular crop or background
+- `.brand-mark` no longer clips the image to a circle
+- Icon links carry `?v=1.2.3` so browsers fetch the new images despite the 7-day `/assets/*` cache
+
 ## 1.2.2 — 2026-12-03 · New home
 - Moved to <https://github.com/joachimagostain/project-sentinel-x> and <https://joachimcybersecurity.netlify.app>:
   repo links, README badge, link-preview tags, About page and demo guide updated. Full history kept.
