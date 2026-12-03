@@ -168,9 +168,10 @@
   font: inherit; font-size: .88rem;
 }
 .input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; border-color: transparent; }
-/* min-width/max-width: WebKit (Safari) sizes a <select> to its longest option, which pushed the
-   Detections playground 43 px past 360–430 px phones; this lets layouts shrink it to fit. */
-select.input { padding-right: 28px; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+/* WebKit (Safari) counts a <select>'s longest option text as page width even when the box is narrower:
+   the Detections playground scrolled 43 px sideways on 360–430 px phones. overflow: hidden keeps that
+   text inside the box; min-width/max-width let layouts shrink it. No visible change in other engines. */
+select.input { padding-right: 28px; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
 input[type="date"].input { color-scheme: dark; }
 
 /* ---------- Filter bar ---------- */
