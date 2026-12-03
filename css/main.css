@@ -192,8 +192,9 @@ code, kbd, pre { font-family: var(--font-mono); font-size: .9em; }
 @keyframes view-in { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
 
 .page-head { margin-bottom: 24px; }
+/* Eyebrows on every page use the brand wordmark's typography (same tokens as the top-left brand and the Overview). */
 .eyebrow {
-  display: inline-block; font: 600 .72rem var(--font-mono); letter-spacing: .16em; text-transform: uppercase;
+  display: inline-block; font: var(--brand-weight) .72rem var(--font-brand); letter-spacing: var(--brand-tracking); text-transform: uppercase;
   color: var(--cyan); margin-bottom: 8px;
 }
 .lede { font-size: 1.05rem; max-width: 70ch; }

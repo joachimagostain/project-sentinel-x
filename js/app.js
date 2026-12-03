@@ -10,6 +10,7 @@ import { renderHome } from './views/home.js';
 import { renderModuleStatus } from './views/module-status.js';
 import { closeDrawer } from './components/drawer.js';
 import { mountThemeSwitcher } from './components/theme-switcher.js';
+import { createPrefetcher } from './prefetch.js';
 
 /**
  * Module views are loaded on first visit (dynamic import), so the landing page does not
@@ -31,6 +32,9 @@ const V = {
   threatIntel: () => import('./views/threat-intel.js'),
   attacks: () => import('./views/attacks.js')
 };
+
+/** Warms module code + data on intent (hover, focus, touch) and in idle time; see prefetch.js. */
+const prefetch = createPrefetcher({ views: V });
 
 /** Modules that have shipped their own view; everything else shows the status page. */
 const MODULE_VIEWS = {
@@ -105,10 +109,12 @@ async function boot() {
   startClock();
   mountThemeSwitcher();
   startAmbientBackground();
+  prefetch.listen();
 
   // Site-wide search: submit opens the Knowledge Centre search tab; "/" focuses the box.
   const siteSearch = document.getElementById('site-search');
   const siteQ = document.getElementById('site-q');
+  siteQ.addEventListener('focus', () => prefetch.warmSearch(), { once: true }); // index data ready before Enter
   siteSearch.addEventListener('submit', (e) => {
     e.preventDefault();
     const q = siteQ.value.trim().slice(0, 120);
@@ -158,16 +164,22 @@ async function boot() {
     routes,
     notFound,
     async onNavigate({ route, params }, path) {
+      const hash = window.location.hash;
       closeDrawer(); // a drawer opened on the previous page must not float over the next one
+      nav.setActive(path); // the sidebar answers the click at once
+      document.title = `${route.title} · Joachim's Sentinel X`;
+      delete view.dataset.rendered;
+      view.setAttribute('aria-busy', 'true');
+
+      // The current page stays on screen while a module that isn't in memory yet downloads,
+      // instead of an empty view. Instant when the module is already warm.
+      await prefetch.warm(path);
+      if (window.location.hash !== hash) return; // superseded: the router runs again for the newer hash
+
       if (typeof cleanup === 'function') { try { cleanup(); } catch (e) { console.error(e); } }
       cleanup = null;
-      const hash = window.location.hash;
-      delete view.dataset.rendered;
       clear(view);
       view.classList.remove('is-entering');
-      view.setAttribute('aria-busy', 'true');
-      nav.setActive(path);
-      document.title = `${route.title} · Joachim's Sentinel X`;
 
       try {
         cleanup = await route.render(view, { params, path });
@@ -182,6 +194,7 @@ async function boot() {
       window.scrollTo(0, 0);
       // Move focus to main content on navigation (not on first load) for screen-reader users.
       if (!firstRender) main.focus({ preventScroll: true });
+      else prefetch.idle(); // first page is up: warm the other modules in idle time
       firstRender = false;
     }
   });

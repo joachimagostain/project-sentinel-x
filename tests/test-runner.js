@@ -33,6 +33,7 @@ async function run() {
   await import('./kb.test.js');
   await import('./backend.test.js');
   await import('./theme.test.js');
+  await import('./perf.test.js');
 
   const list = document.getElementById('results');
   const summary = document.getElementById('summary');

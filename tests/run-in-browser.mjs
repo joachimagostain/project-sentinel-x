@@ -94,6 +94,81 @@ for (const r of ROUTES) {
   if (!ok) routeFailures++;
   console.log(`  ${ok ? 'ok  ' : 'FAIL'} #${r}`);
 }
+
+// 3. Responsive sweep: every route at desktop, laptop, tablet and phone sizes.
+//    Fails on horizontal page scroll, content or controls past the right edge (outside a
+//    scroll container), a missing heading, or an eyebrow not in the brand typography.
+//    Below 961 px it also opens and closes the navigation drawer.
+const SIZES = [[1920, 1080], [1600, 900], [1440, 900], [1366, 768], [1280, 800], [1024, 768], [768, 1024], [820, 1180], [430, 932], [390, 844], [375, 812], [360, 800]];
+let sizeFailures = 0;
+for (const [w, h] of SIZES) {
+  await page.setViewportSize({ width: w, height: h });
+  const before = problems.length;
+  for (const r of ROUTES) {
+    await page.goto(`${base}/#${r}`);
+    await waitFor(() => {
+      const v = document.getElementById('view');
+      return v.dataset.rendered === location.hash && !v.hasAttribute('aria-busy') && !!v.querySelector('h1');
+    }, 15000).catch(() => problems.push(`${w}x${h} timeout rendering ${r}`));
+    const issues = await page.evaluate(async () => {
+      const all = [];
+      // Every tab panel, not just the default one (a Coverage-tab table once overflowed unseen).
+      const tabs = [...document.querySelectorAll('#view [role="tab"]')];
+      for (let t = 0; t < Math.max(1, tabs.length); t++) {
+        if (tabs[t]) { tabs[t].click(); await new Promise((res) => setTimeout(res, 80)); }
+        for (const i of check()) all.push(`${tabs[t] ? `[${tabs[t].textContent.trim()}] ` : ''}${i}`);
+      }
+      if (tabs[0]) tabs[0].click();
+      return [...new Set(all)];
+      function check() {
+      const out = [];
+      const vw = document.documentElement.clientWidth;
+      if (document.documentElement.scrollWidth > vw + 1) out.push(`page scrolls sideways (${document.documentElement.scrollWidth} > ${vw})`);
+      const scrollsX = (el) => { for (let n = el.parentElement; n; n = n.parentElement) { const o = getComputedStyle(n).overflowX; if (o === 'auto' || o === 'scroll' || o === 'hidden') return true; } return false; };
+      const shown = (el) => { const s = getComputedStyle(el); return s.display !== 'none' && s.visibility !== 'hidden' && el.getClientRects().length > 0; };
+      const offenders = [...document.querySelectorAll('.topbar *, #view *')].filter((el) => {
+        if (!shown(el) || el.closest('.visually-hidden, [hidden], svg')) return false;
+        const b = el.getBoundingClientRect();
+        return b.width > 0 && b.right > vw + 1 && !scrollsX(el);
+      });
+      for (const el of offenders.slice(0, 3)) out.push(`past right edge: <${el.tagName.toLowerCase()} class="${el.className}"> ${(el.textContent || '').trim().slice(0, 40)}`);
+      // Text wider than its own box (an unbreakable string) overflows even when the box itself fits.
+      // li.pipe-stage: its "→" connector arrow sits in the gap outside the card by design.
+      const spill = [...document.querySelectorAll('#view *')].filter((el) => shown(el) && !el.closest('svg') && !el.matches('li.pipe-stage') && getComputedStyle(el).overflowX === 'visible' && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && !scrollsX(el));
+      const leaves = spill.filter((el) => !spill.some((o) => o !== el && el.contains(o)));
+      for (const el of leaves.slice(0, 3)) out.push(`text overflows its box (${el.scrollWidth} > ${el.clientWidth}): <${el.tagName.toLowerCase()} class="${el.className}"> ${(el.textContent || '').trim().slice(0, 40)}`);
+      const h1 = document.querySelector('#view h1');
+      if (!h1 || !shown(h1)) out.push('no visible h1');
+      const brand = getComputedStyle(document.querySelector('.brand-name')).fontFamily;
+      for (const e of document.querySelectorAll('#view .eyebrow')) {
+        const s = getComputedStyle(e);
+        if (s.fontFamily !== brand || s.fontWeight !== '750') out.push(`eyebrow not in brand typography: ${s.fontFamily} ${s.fontWeight}`);
+      }
+      return out;
+      }
+    });
+    for (const i of issues) problems.push(`${w}x${h} #${r}: ${i}`);
+  }
+  if (w < 961) {
+    await page.goto(`${base}/#/`);
+    await page.click('#nav-toggle');
+    // The drawer slides in (220 ms CSS transition); allow up to 1.5 s for slow headless engines.
+    const drawerState = () => page.evaluate(() => {
+      const s = document.getElementById('sidebar'), b = s.getBoundingClientRect();
+      return { open: document.getElementById('nav-toggle').getAttribute('aria-expanded') === 'true', inside: b.left >= -1 && b.right <= document.documentElement.clientWidth + 1, visible: getComputedStyle(s).visibility !== 'hidden' };
+    });
+    let drawer = await drawerState();
+    for (let i = 0; i < 15 && !(drawer.open && drawer.inside && drawer.visible); i++) { await new Promise((res) => setTimeout(res, 100)); drawer = await drawerState(); }
+    if (!drawer.open || !drawer.inside || !drawer.visible) problems.push(`${w}x${h} navigation drawer: ${JSON.stringify(drawer)}`);
+    await page.keyboard.press('Escape');
+    await new Promise((res) => setTimeout(res, 300));
+    if (await page.evaluate(() => document.getElementById('nav-toggle').getAttribute('aria-expanded')) !== 'false') problems.push(`${w}x${h} navigation drawer did not close on Escape`);
+  }
+  const ok = problems.length === before;
+  if (!ok) sizeFailures++;
+  console.log(`  ${ok ? 'ok  ' : 'FAIL'} ${w}x${h}: ${ROUTES.length} routes`);
+}
+routeFailures += sizeFailures;
 for (const p of problems) console.log(`  ${p}`);
 await browser.close();
 

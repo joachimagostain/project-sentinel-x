@@ -253,7 +253,32 @@ Branch `feature/portfolio-themes`. Local runs used installed Chrome with Playwri
 | 145 | Pull request #1 CI (8 checks) and Netlify Deploy Preview: themes, persistence and 21 routes | ✅ all checks passed; on the preview only, Netlify's injected feedback drawer (`/.netlify/scripts/cdp`) trips the CSP (inline style, framing app.netlify.com); not our code |
 | 146 | Release v1.1.0 (merge `43f27a9`): CI run 45070463977 (pre-deploy, Sigma check, Chromium, Firefox, WebKit); live site serves the new files with the CSP unchanged; themes switch, save and reload; 21 routes OK | ✅ all 5 jobs passed; only console message is the Netlify badge script (#130) |
 
-## Not yet performed
+## v1.2 results — 2026-12-03 (brand eyebrows, prefetching, responsive sweep)
+
+Branch `feature/typography-performance`, pull request #3. Timings were measured in the browser pane against Netlify (production `main` before; Deploy Preview 3 after), with the same script: open the site, wait 2.5 s, then visit 19 pages in order.
+
+| # | Check | Result |
+|---|---|---|
+| 147 | Baseline (live v1.1): first visit to a module | 0.4–1.8 s each (SOC 1,813 ms, 10 requests); 14.1 s for all 19 pages; revisits ≤ 76 ms, 0 requests |
+| 148 | After start-up preloads + intent/idle prefetch (first commit) | ❌ modules still 0.4–2.1 s: a warmed view still imported its components one level per round trip → fixed by preloading each view's whole file tree (`VIEW_FILES`) |
+| 149 | After the fix: first visit to every module | ✅ 17–106 ms each, **0 network requests at click time**; 0.6 s for all 19 pages |
+| 150 | Click the instant the first page appears (Vulnerabilities, late in the idle queue) | ✅ 102 ms, no blank view; the idle prefetch had already finished, so a truly cold click could not be produced on this connection |
+| 151 | Unit tests incl. 11 new (`tests/perf.test.js`) | ✅ 146/146 in Chromium, Firefox and WebKit (CI run 47005325119) |
+| 152 | Eyebrows on every page and the drawer use the brand typography (family, 750, 0.14em) | ✅ checked on every route at every size by the driver; unit test forbids per-page overrides |
+| 153 | Responsive sweep: 21 routes × 12 sizes (1920×1080, 1600×900, 1440×900, 1366×768, 1280×800, 1024×768, 768×1024, 820×1180, 430×932, 390×844, 375×812, 360×800) + mobile nav drawer | ❌ 360×800: IR-2026-004 chain-of-custody table 3 px too wide (page scrolled sideways) → ✅ table scrolls inside its card; all sizes pass |
+| 154 | Local runs in Microsoft Edge and Google Chrome (installed browsers) | ✅ all tests, a11y audit in 3 themes, 12 sizes |
+| 155 | Functional crawl on the preview: every button, tab, chip, toggle and disclosure on 21 routes | ✅ 187 clicks, 12 export downloads (stubbed), 0 page/console errors, 0 CSP violations; top-bar search returns results; theme switching works |
+| 156 | External links and claims (weekly `source-checks.yml`) | ✅ last run 2026-11-30 succeeded; daily CVE refresh succeeding (2026-12-02) |
+| 157 | Two test-code mistakes in the first local run (dataset path prefix seen from /tests/, a CSS comment read as a selector) | ❌ → ✅ fixed in the tests |
+| 158 | CI (Linux fonts) at 375 and 360 px: CVE-2023-34362 page scrolled sideways (384 px) | ❌ real bug: the CVSS vector is one unbreakable string; with wider fonts it overflowed → ✅ wraps (`.cvss-vector`); reproduced locally by forcing wide fonts, then fixed |
+| 159 | All 21 routes at 360 px with wide fonts forced (emulating Linux / Android font metrics) | ❌ SIEM example-query chip 14 px wider than its row → ✅ chips wrap; ✅ all routes fit |
+| 160 | New driver check (text wider than its own box) at 12 sizes | ❌ SOC 1024×768: "Anomalous admin logons" label overflowed its stat box → ✅ stat boxes go 2 × 2 when narrower than 84 px; ✅ all sizes pass |
+| 161 | CI WebKit at 768×1024: drawer measured mid-slide (fixed 350 ms wait) | Test timing → ✅ driver now waits for the 220 ms slide-in (up to 1.5 s) |
+| 162 | CI (Linux fonts) at 1024×768: LSASS rule page technique list 2 px wider than its column | ❌ → ✅ `minmax(0, 1fr)` column; technique names may wrap |
+| 163 | Wide-font emulation on every route **and every tab** (40 views) at all 12 sizes = 480 views | ❌ Packet explorer "Acknowledgment number" (1280); SIEM Pipeline values (1280); Detections Coverage table 303–323 px in a 286–316 px column at 360–390 px, **also with normal fonts** → ✅ all fixed; ✅ 480 views clean. Pipeline "→" connectors sit outside their cards by design (not a bug) |
+| 164 | CI responsive sweep now checks every tab, not just the default one | ✅ the Coverage-table bug escaped because it was on a non-default tab |Not covered: Safari itself (no macOS here; CI's WebKit engine is the closest stand-in), real phones and tablets (sizes were emulated), and certificate or image-enlargement features (Sentinel X has none).
+| 165 | CI WebKit: browser download stalled 30 min on GitHub's runner (before any test ran) | Infrastructure → cancelled and re-ran the job; download then took normal time |
+| 166 | CI WebKit (Safari engine) at 360–430 px: Detections Rule playground dropdown sized to its longest option (365 px), page scrolled sideways up to 43 px | ❌ real Safari/iPhone bug; Chromium and Firefox shrink selects → first fix (`min-width: 0; max-width: 100%`) not enough: CI showed the page still 403 px = dropdown offset + its option text, so WebKit counts the text as page width → `overflow: hidden` on the select was ignored by WebKit too → select wrapped in `.select-clip` (an ordinary clipping box): WebKit page overflow gone; a first version used a 3 px negative margin that the overflow check rightly flagged → no margin, focus ring drawn inside the edge |## Not yet performed
 
 | Check | Phase |
 |---|---|

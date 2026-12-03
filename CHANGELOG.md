@@ -2,6 +2,15 @@
 
 Versions follow the build phases. Dates are UTC.
 
+## 1.2.0 — 2026-12-03 · Brand eyebrows, instant navigation, responsive sweep
+- Every eyebrow (all modules, detail pages, drawer, 404) uses the brand wordmark typography; one definition
+- Start-up: the Overview's 12 module files and 2 datasets are preloaded in parallel
+- `js/prefetch.js`: modules warmed on intent (hover, focus, touch) and in idle time, each as one parallel
+  fetch of its whole file tree; skipped on data-saver / low-end devices; search data warmed on focus
+- Navigation keeps the current page visible until the next is ready; superseded navigations dropped
+- First visit to a module: 0.4–1.8 s → 17–106 ms on the same connection; 0 requests at click time
+- Chain-of-custody table scrolls inside its card on 360 px phones
+- Tests: 11 new unit tests; CI responsive sweep of 21 routes at 12 sizes plus the mobile drawer
 ## 1.1.0 — 2026-11-23 · Portfolio themes and name
 - Product name: **Joachim's Sentinel X** (logo, browser titles, link previews, home, About, README)
 - Three themes from Joachim's portfolio: Original (default, crimson + gold), Dark, Gold Luxury; floating

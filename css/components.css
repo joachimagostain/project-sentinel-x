@@ -120,8 +120,7 @@
 .hero h1 { margin-bottom: 12px; }
 .hero h1 .accent { color: var(--cyan); text-shadow: 0 0 24px var(--accent-glow); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-/* Overview title and tagline use the brand wordmark's typography (tokens in main.css). */
-.hero .eyebrow { font-family: var(--font-brand); font-weight: var(--brand-weight); letter-spacing: var(--brand-tracking); }
+/* Overview tagline uses the brand wordmark's typography (tokens in main.css); the eyebrow gets it from .eyebrow. */
 .tagline { font: var(--brand-weight) .9rem var(--font-brand); color: var(--text-2); letter-spacing: var(--brand-tracking); }
 
 /* ---------- Notices ---------- */
@@ -169,7 +168,13 @@
   font: inherit; font-size: .88rem;
 }
 .input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; border-color: transparent; }
-select.input { padding-right: 28px; }
+/* min-width/max-width let layouts shrink a <select> to fit. WebKit (Safari) still counts a select's longest
+   option text as page width (and ignores overflow on the select itself), so a select with long options goes
+   inside .select-clip, an ordinary box that clips. Its focus ring is drawn just inside the edge so the clip
+   cannot hide it. */
+select.input { padding-right: 28px; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.select-clip { overflow: hidden; }
+.select-clip > select.input:focus-visible { outline-offset: -3px; }
 input[type="date"].input { color-scheme: dark; }
 
 /* ---------- Filter bar ---------- */

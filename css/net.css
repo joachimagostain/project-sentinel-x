@@ -5,6 +5,7 @@
 
 .kpi-value.kpi-date { font-size: 1.15rem; }
 .kev-notes { font-size: .82rem; overflow-wrap: anywhere; color: var(--text-3); }
+.cvss-vector { overflow-wrap: anywhere; } /* one unbreakable string; with wider fonts it overflowed 360–375 px phones */
 .ref-list a { font-size: .82rem; }
 
 /* ---------- Segmented control ---------- */
@@ -66,7 +67,7 @@
 }
 .field-row:hover { background: var(--bg-2); }
 .field-row[aria-pressed="true"] { border-color: var(--cyan); background: rgba(var(--accent-rgb), .08); color: var(--text-1); }
-.field-name { font-weight: 600; color: var(--text-1); }
+.field-name { font-weight: 600; color: var(--text-1); hyphens: auto; overflow-wrap: anywhere; } /* "Acknowledgment" overflowed by 3 px with wider fonts */
 .field-value { overflow-wrap: anywhere; font-size: .76rem; }
 .field-off { font-size: .68rem; color: var(--text-3); white-space: nowrap; }
 .field-note { grid-column: 1 / -1; font-size: .76rem; color: var(--text-3); }
