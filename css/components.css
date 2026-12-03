@@ -170,10 +170,11 @@
 .input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; border-color: transparent; }
 /* min-width/max-width let layouts shrink a <select> to fit. WebKit (Safari) still counts a select's longest
    option text as page width (and ignores overflow on the select itself), so a select with long options goes
-   inside .select-clip, an ordinary box that clips. Padding + matching negative margin keep the layout and
-   the focus ring unchanged. */
+   inside .select-clip, an ordinary box that clips. Its focus ring is drawn just inside the edge so the clip
+   cannot hide it. */
 select.input { padding-right: 28px; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
-.select-clip { overflow: hidden; padding: 3px; margin: -3px; }
+.select-clip { overflow: hidden; }
+.select-clip > select.input:focus-visible { outline-offset: -3px; }
 input[type="date"].input { color-scheme: dark; }
 
 /* ---------- Filter bar ---------- */
