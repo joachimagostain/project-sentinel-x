@@ -30,14 +30,18 @@ async function relatedContent(cveID) {
   return out;
 }
 
+/**
+ * The snapshot is point-in-time and refreshed by hand (no daily schedule since 1.2.4),
+ * so its date and age are always shown as information, never as an error.
+ */
 function freshnessNotice(data) {
   const age = daysBetween(data.generatedAt, new Date());
-  const stale = age > STALE_DAYS;
   const s = data.sources;
-  return el('div', { class: `notice ${stale ? 'is-error' : ''}`, role: stale ? 'alert' : null },
-    el('span', { 'aria-hidden': 'true' }, stale ? '⚠' : 'ⓘ'),
+  return el('div', { class: 'notice' },
+    el('span', { 'aria-hidden': 'true' }, 'ⓘ'),
     el('span', null,
-      el('strong', null, stale ? `Snapshot is ${age} days old. ` : `Snapshot fetched ${fmtDate(data.generatedAt)}${age === 0 ? ' (today)' : ` (${age} day${age === 1 ? '' : 's'} ago)`}. `),
+      el('strong', null, `Snapshot fetched ${fmtDate(data.generatedAt)}${age === 0 ? ' (today)' : ` (${age} day${age === 1 ? '' : 's'} ago)`}. `),
+      age > STALE_DAYS ? 'Point-in-time snapshot, updated by hand rather than automatically. ' : '',
       `KEV catalog version ${s.kev.catalogVersion}, released ${fmtDate(s.kev.dateReleased)} (${formatNumber(s.kev.totalEntries)} entries in total). `,
       `NVD records fetched ${fmtDate(s.nvd.fetchedAt)}. EPSS scores dated ${fmtDate(s.epss.scoreDate)}. `,
       data.note));

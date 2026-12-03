@@ -8,8 +8,8 @@ Base URL: <https://joachimcybersecurity.netlify.app>
 ## Before you present
 
 - Open the site once to warm the CDN, and keep DevTools closed unless you plan to show the security demo.
-- Check the CVE snapshot date on `#/vulnerabilities`. The page warns when it is more than 7 days old; the
-  daily GitHub workflow normally keeps it fresh.
+- Check the CVE snapshot date on `#/vulnerabilities`; the page shows its date and age. For fresh data before a
+  demo, run Actions → Refresh CVE snapshot → Run workflow (it redeploys the site).
 - Know your one-line framing: *"A security operations platform where one simulated intrusion runs through
   every module, and every piece of data is labelled simulated, documented or lab result."*
 - Live IOC lookups say "not configured" until provider keys are added. Say so rather than demoing it as live.

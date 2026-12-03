@@ -4,12 +4,12 @@
 |---|---|---|---|
 | A — static site | `index.html`, `css/`, `js/`, `data/`, `assets/` | Netlify CDN (or GitHub Pages) | Yes |
 | B — serverless | `netlify/functions/ioc.mjs` → `GET /api/ioc` (live IOC lookups) | Netlify Functions | Optional |
-| Automation | `.github/workflows/*.yml` (CI, daily CVE refresh, weekly source checks) | GitHub Actions | Recommended |
+| Automation | `.github/workflows/*.yml` (CI, on-demand CVE refresh, weekly source checks) | GitHub Actions | Recommended |
 
 No build step: the repository root is the publish directory. Netlify bundles the function with esbuild.
 
 There are two routes. **Route 1 (GitHub + Netlify)** is recommended: every push runs CI and redeploys, and the
-daily CVE refresh keeps data current. **Route 2 (Netlify CLI only)** deploys from this folder without GitHub.
+CVE refresh workflow updates the data when you run it. **Route 2 (Netlify CLI only)** deploys from this folder without GitHub.
 
 Live deployment results are recorded in `docs/testing.md` (Phase 11).
 
@@ -57,7 +57,7 @@ minutes are free for public repositories and limited for private ones.
 
 | Setting | Value | Why |
 |---|---|---|
-| Actions → General → Workflow permissions | **Read and write** | the daily CVE workflow commits the refreshed snapshot |
+| Actions → General → Workflow permissions | **Read and write** | the CVE workflow commits the refreshed snapshot |
 | Secrets and variables → Actions → `NVD_API_KEY` | optional | higher NVD rate limit ([request a key](https://nvd.nist.gov/developers/request-an-api-key)) |
 | Code security → Private vulnerability reporting | **Enable** | `SECURITY.md` points reporters there |
 | Branches → protect `main` → require the CI checks | recommended | blocks merges that fail tests |
@@ -68,7 +68,7 @@ Check the first CI run under the **Actions** tab. Then start the other two workf
 | Workflow | Trigger | What it does |
 |---|---|---|
 | `ci.yml` | push to main, pull requests | Pre-deploy checks; test suite, route smoke tests and accessibility audit in Chromium, Firefox and WebKit; `sigma check` |
-| `refresh-cve-snapshot.yml` | daily 06:17 UTC, manual | Rebuilds `data/cve-snapshot.json` from CISA KEV, NVD and EPSS and commits it if it changed |
+| `refresh-cve-snapshot.yml` | manual only (daily schedule turned off in 1.2.4 to save Netlify build credits) | Rebuilds `data/cve-snapshot.json` from CISA KEV, NVD and EPSS and commits it if it changed |
 | `source-checks.yml` | Mondays 07:41 UTC, manual | Re-checks every source link and quoted claim |
 
 ### 1c. Connect Netlify
@@ -78,7 +78,9 @@ Check the first CI run under the **Actions** tab. Then start the other two workf
    (already set in `netlify.toml`).
 3. Deploy. The site is at `https://<name>.netlify.app` (rename it under Project configuration).
 
-Each push to `main` redeploys, including the daily snapshot commits.
+Each push to `main` redeploys, including snapshot commits from a manual CVE refresh. Each deploy (and each
+Deploy Preview) uses Netlify build credits; when a free plan runs out, deploys are skipped and the site keeps
+serving its last deploy until the credits renew.
 
 ## Route 2 — Netlify CLI only (no GitHub)
 
