@@ -2,13 +2,19 @@
 
 Versions follow the build phases. Dates are UTC.
 
+## 1.2.1 — 2026-12-03 · Background prefetch on every device
+- Background prefetch is skipped only on data-saver or 2G connections, no longer on slower CPUs (it never ran on 2-thread PCs)
+- Starts sooner and runs in parallel: all module code requested in the first idle moment, modules warmed 3 at a time (1 on low-end devices)
+- Cold cache, 2-thread PC, clicks after 6 s: 19 pages in 2.2 s (was 6.8 s), 15 requests at click time (was 63)
+- Test records corrected: earlier timings had been measured with a warm cache
+
 ## 1.2.0 — 2026-12-03 · Brand eyebrows, instant navigation, responsive sweep
 - Every eyebrow (all modules, detail pages, drawer, 404) uses the brand wordmark typography; one definition
 - Start-up: the Overview's 12 module files and 2 datasets are preloaded in parallel
 - `js/prefetch.js`: modules warmed on intent (hover, focus, touch) and in idle time, each as one parallel
   fetch of its whole file tree; skipped on data-saver / low-end devices; search data warmed on focus
 - Navigation keeps the current page visible until the next is ready; superseded navigations dropped
-- First visit to a module: 0.4–1.8 s → 17–106 ms on the same connection; 0 requests at click time
+- First visit to a module: faster (corrected in 1.2.1: the 17–106 ms / 0-request figures were measured with a warm cache)
 - Chain-of-custody table scrolls inside its card on 360 px phones
 - Tests: 11 new unit tests; CI responsive sweep of 21 routes at 12 sizes plus the mobile drawer
 ## 1.1.0 — 2026-11-23 · Portfolio themes and name
