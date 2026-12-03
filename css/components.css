@@ -168,10 +168,12 @@
   font: inherit; font-size: .88rem;
 }
 .input:focus-visible { outline: 2px solid var(--cyan); outline-offset: 1px; border-color: transparent; }
-/* WebKit (Safari) counts a <select>'s longest option text as page width even when the box is narrower:
-   the Detections playground scrolled 43 px sideways on 360–430 px phones. overflow: hidden keeps that
-   text inside the box; min-width/max-width let layouts shrink it. No visible change in other engines. */
-select.input { padding-right: 28px; min-width: 0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; }
+/* min-width/max-width let layouts shrink a <select> to fit. WebKit (Safari) still counts a select's longest
+   option text as page width (and ignores overflow on the select itself), so a select with long options goes
+   inside .select-clip, an ordinary box that clips. Padding + matching negative margin keep the layout and
+   the focus ring unchanged. */
+select.input { padding-right: 28px; min-width: 0; max-width: 100%; text-overflow: ellipsis; }
+.select-clip { overflow: hidden; padding: 3px; margin: -3px; }
 input[type="date"].input { color-scheme: dark; }
 
 /* ---------- Filter bar ---------- */

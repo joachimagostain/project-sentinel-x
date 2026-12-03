@@ -171,7 +171,7 @@ export async function renderDetections(view) {
     if (editSlug) load_(editSlug); else load_(rules[0].slug);
     return el('div', { class: 'stack' },
       el('p', { class: 'kpi-sub', id: 'pg-help' }, 'Edit any Sigma rule and run it against the 52 simulated logs. Supported: logsource product/category/service; selections, keyword lists, lists of maps; modifiers contains, startswith, endswith, all, re, cidr, gt/gte/lt/lte; conditions with and/or/not, parentheses and "1 of" / "all of". Ctrl+Enter runs the rule. Nothing leaves your browser.'),
-      el('div', { class: 'filter-field' }, el('label', { class: 'filter-label', for: 'pg-template' }, 'Template'), select),
+      el('div', { class: 'filter-field' }, el('label', { class: 'filter-label', for: 'pg-template' }, 'Template'), el('div', { class: 'select-clip' }, select)),
       el('div', { class: 'filter-field' }, el('label', { class: 'filter-label', for: 'pg-yaml' }, 'Rule (YAML)'), area),
       el('div', { class: 'btn-row' }, runBtn, dlBtn),
       out);
