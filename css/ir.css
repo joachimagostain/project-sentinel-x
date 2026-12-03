@@ -48,7 +48,7 @@
 .pipe-stage:not(:last-child)::after { content: "→"; position: absolute; right: -10px; top: 50%; transform: translate(50%, -50%); color: var(--cyan); z-index: 1; }
 .pipe-num { font: 600 .7rem var(--font-mono); color: var(--cyan); }
 .pipe-stage h3 { margin: 4px 0; font-size: .95rem; }
-.pipe-value { font: 700 1.05rem var(--font-mono); color: var(--text-1); margin-bottom: 6px; }
+.pipe-value { font: 700 1.05rem var(--font-mono); color: var(--text-1); margin-bottom: 6px; overflow-wrap: anywhere; } /* "fields/event" overflowed narrow 6-column stages */
 .pipe-stage p { margin: 0; font-size: .75rem; color: var(--text-3); }
 
 /* ---------- Incident dashboard ---------- */

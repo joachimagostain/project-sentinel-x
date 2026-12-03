@@ -113,17 +113,19 @@ export async function renderDetections(view) {
       rules.forEach((r) => r.res.matches.forEach((id) => (firing.get(id) || firing.set(id, []).get(id)).push(r)));
       clear(coverageIncidentsSlot).append(
         el('h3', { class: 'chart-title' }, 'Incident evidence detected by at least one rule'),
-        el('table', { class: 'kbd-table' }, el('caption', { class: 'visually-hidden' }, 'Incident evidence coverage by case'),
-          el('thead', null, el('tr', null, ['Case', 'Evidence logs detected', 'Rules that fire'].map((h) => el('th', { scope: 'col' }, h)))),
-          el('tbody', null, inc.incidents.map((i) => {
-            const det = i.logs.filter((id) => firing.has(id));
-            const fired = [...new Set(det.flatMap((id) => firing.get(id)))];
-            const pct = Math.round((det.length / i.logs.length) * 100);
-            return el('tr', null,
-              el('td', null, el('a', { href: `#/incidents/${i.id}` }, i.id), ` ${i.title}`),
-              el('td', null, el('div', { class: 'cov-bar', 'aria-hidden': 'true' }, (() => { const s = el('span'); s.style.width = `${pct}%`; return s; })()), `${det.length} / ${i.logs.length} (${pct}%)`),
-              el('td', null, fired.length ? fired.map((r, k) => [k ? ', ' : '', el('a', { href: `#/detections/${r.slug}` }, r.title)]) : el('span', { class: 'kpi-sub' }, 'Gap: no single-event rule (needs correlation or new content)')));
-          }))),
+        // Scrolls inside its panel on narrow phones (it was 323 px wide in a 286–316 px column) instead of spilling out.
+        el('div', { class: 'table-scroll', role: 'region', 'aria-label': 'Incident evidence coverage table', tabindex: '0' },
+          el('table', { class: 'kbd-table' }, el('caption', { class: 'visually-hidden' }, 'Incident evidence coverage by case'),
+            el('thead', null, el('tr', null, ['Case', 'Evidence logs detected', 'Rules that fire'].map((h) => el('th', { scope: 'col' }, h)))),
+            el('tbody', null, inc.incidents.map((i) => {
+              const det = i.logs.filter((id) => firing.has(id));
+              const fired = [...new Set(det.flatMap((id) => firing.get(id)))];
+              const pct = Math.round((det.length / i.logs.length) * 100);
+              return el('tr', null,
+                el('td', null, el('a', { href: `#/incidents/${i.id}` }, i.id), ` ${i.title}`),
+                el('td', null, el('div', { class: 'cov-bar', 'aria-hidden': 'true' }, (() => { const s = el('span'); s.style.width = `${pct}%`; return s; })()), `${det.length} / ${i.logs.length} (${pct}%)`),
+                el('td', null, fired.length ? fired.map((r, k) => [k ? ', ' : '', el('a', { href: `#/detections/${r.slug}` }, r.title)]) : el('span', { class: 'kpi-sub' }, 'Gap: no single-event rule (needs correlation or new content)')));
+            })))),
         el('p', { class: 'kpi-sub' }, 'Logs not detected are often context rather than malicious events (for example a successful logon). Those still need correlation rules, like the SIEM module\'s COR-002, rather than single-event Sigma rules.'));
     });
     return coverageIncidentsSlot;

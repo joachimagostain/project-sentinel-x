@@ -42,9 +42,9 @@
 .source-meta { display: block; font-size: .78rem; color: var(--text-3); margin-top: 2px; }
 
 .technique-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; }
-.technique-list li { display: grid; grid-template-columns: 7.5em 1fr; gap: 10px; align-items: baseline; font-size: .88rem; }
+.technique-list li { display: grid; grid-template-columns: 7.5em minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: .88rem; } /* minmax: may shrink below its longest word (overflowed 2 px at 1024 px with wider fonts) */
 .tech-id { font: 600 .8rem var(--font-mono); color: var(--violet); }
-.tech-name { color: var(--text-2); }
+.tech-name { color: var(--text-2); overflow-wrap: anywhere; }
 
 /* ---------- Timeline ---------- */
 .timeline { list-style: none; margin: 0; padding: 0 0 0 14px; border-left: 2px solid var(--line-strong); display: grid; gap: 14px; }

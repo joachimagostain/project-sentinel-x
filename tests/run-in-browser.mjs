@@ -110,7 +110,17 @@ for (const [w, h] of SIZES) {
       const v = document.getElementById('view');
       return v.dataset.rendered === location.hash && !v.hasAttribute('aria-busy') && !!v.querySelector('h1');
     }, 15000).catch(() => problems.push(`${w}x${h} timeout rendering ${r}`));
-    const issues = await page.evaluate(() => {
+    const issues = await page.evaluate(async () => {
+      const all = [];
+      // Every tab panel, not just the default one (a Coverage-tab table once overflowed unseen).
+      const tabs = [...document.querySelectorAll('#view [role="tab"]')];
+      for (let t = 0; t < Math.max(1, tabs.length); t++) {
+        if (tabs[t]) { tabs[t].click(); await new Promise((res) => setTimeout(res, 80)); }
+        for (const i of check()) all.push(`${tabs[t] ? `[${tabs[t].textContent.trim()}] ` : ''}${i}`);
+      }
+      if (tabs[0]) tabs[0].click();
+      return [...new Set(all)];
+      function check() {
       const out = [];
       const vw = document.documentElement.clientWidth;
       if (document.documentElement.scrollWidth > vw + 1) out.push(`page scrolls sideways (${document.documentElement.scrollWidth} > ${vw})`);
@@ -123,7 +133,8 @@ for (const [w, h] of SIZES) {
       });
       for (const el of offenders.slice(0, 3)) out.push(`past right edge: <${el.tagName.toLowerCase()} class="${el.className}"> ${(el.textContent || '').trim().slice(0, 40)}`);
       // Text wider than its own box (an unbreakable string) overflows even when the box itself fits.
-      const spill = [...document.querySelectorAll('#view *')].filter((el) => shown(el) && !el.closest('svg') && getComputedStyle(el).overflowX === 'visible' && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && !scrollsX(el));
+      // li.pipe-stage: its "→" connector arrow sits in the gap outside the card by design.
+      const spill = [...document.querySelectorAll('#view *')].filter((el) => shown(el) && !el.closest('svg') && !el.matches('li.pipe-stage') && getComputedStyle(el).overflowX === 'visible' && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && !scrollsX(el));
       const leaves = spill.filter((el) => !spill.some((o) => o !== el && el.contains(o)));
       for (const el of leaves.slice(0, 3)) out.push(`text overflows its box (${el.scrollWidth} > ${el.clientWidth}): <${el.tagName.toLowerCase()} class="${el.className}"> ${(el.textContent || '').trim().slice(0, 40)}`);
       const h1 = document.querySelector('#view h1');
@@ -134,6 +145,7 @@ for (const [w, h] of SIZES) {
         if (s.fontFamily !== brand || s.fontWeight !== '750') out.push(`eyebrow not in brand typography: ${s.fontFamily} ${s.fontWeight}`);
       }
       return out;
+      }
     });
     for (const i of issues) problems.push(`${w}x${h} #${r}: ${i}`);
   }

@@ -274,7 +274,9 @@ Branch `feature/typography-performance`, pull request #3. Timings were measured 
 | 159 | All 21 routes at 360 px with wide fonts forced (emulating Linux / Android font metrics) | ❌ SIEM example-query chip 14 px wider than its row → ✅ chips wrap; ✅ all routes fit |
 | 160 | New driver check (text wider than its own box) at 12 sizes | ❌ SOC 1024×768: "Anomalous admin logons" label overflowed its stat box → ✅ stat boxes go 2 × 2 when narrower than 84 px; ✅ all sizes pass |
 | 161 | CI WebKit at 768×1024: drawer measured mid-slide (fixed 350 ms wait) | Test timing → ✅ driver now waits for the 220 ms slide-in (up to 1.5 s) |
-Not covered: Safari itself (no macOS here; CI's WebKit engine is the closest stand-in), real phones and tablets (sizes were emulated), and certificate or image-enlargement features (Sentinel X has none).
+| 162 | CI (Linux fonts) at 1024×768: LSASS rule page technique list 2 px wider than its column | ❌ → ✅ `minmax(0, 1fr)` column; technique names may wrap |
+| 163 | Wide-font emulation on every route **and every tab** (40 views) at all 12 sizes = 480 views | ❌ Packet explorer "Acknowledgment number" (1280); SIEM Pipeline values (1280); Detections Coverage table 303–323 px in a 286–316 px column at 360–390 px, **also with normal fonts** → ✅ all fixed; ✅ 480 views clean. Pipeline "→" connectors sit outside their cards by design (not a bug) |
+| 164 | CI responsive sweep now checks every tab, not just the default one | ✅ the Coverage-table bug escaped because it was on a non-default tab |Not covered: Safari itself (no macOS here; CI's WebKit engine is the closest stand-in), real phones and tablets (sizes were emulated), and certificate or image-enlargement features (Sentinel X has none).
 ## Not yet performed
 
 | Check | Phase |
