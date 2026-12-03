@@ -65,7 +65,7 @@ Write-Host '5. Local href/src in HTML exist'
 foreach ($page in 'index.html', 'tests/index.html') {
   $full = Join-Path $root $page
   $c = [IO.File]::ReadAllText($full, $utf8)
-  foreach ($m in [regex]::Matches($c, '(?:href|src)="([^"#:]+)"')) {
+  foreach ($m in [regex]::Matches($c, '(?:href|src)="([^"#:?]+)(?:\?[^"]*)?"')) {
     $target = [IO.Path]::GetFullPath((Join-Path (Split-Path $full) $m.Groups[1].Value))
     if (-not (Test-Path -LiteralPath $target)) { Fail "${page}: '$($m.Groups[1].Value)' not found" }
   }
