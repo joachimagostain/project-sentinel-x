@@ -261,8 +261,8 @@ Branch `feature/typography-performance`, pull request #3. Timings were measured 
 |---|---|---|
 | 147 | Baseline (live v1.1): first visit to a module | 0.4–1.8 s each (SOC 1,813 ms, 10 requests); 14.1 s for all 19 pages; revisits ≤ 76 ms, 0 requests |
 | 148 | After start-up preloads + intent/idle prefetch (first commit) | ❌ modules still 0.4–2.1 s: a warmed view still imported its components one level per round trip → fixed by preloading each view's whole file tree (`VIEW_FILES`) |
-| 149 | After the fix: first visit to every module | ✅ 17–106 ms each, **0 network requests at click time**; 0.6 s for all 19 pages |
-| 150 | Click the instant the first page appears (Vulnerabilities, late in the idle queue) | ✅ 102 ms, no blank view; the idle prefetch had already finished, so a truly cold click could not be produced on this connection |
+| 149 | After the fix: first visit to every module (preview, browser pane) | ⚠️ **Corrected 2026-12-03:** measured 17–106 ms and 0 requests, but with a **warm browser cache** from earlier test runs, so it overstated a first visit. Cold-cache figures: #167–#169 |
+| 150 | Click the instant the first page appears (Vulnerabilities, late in the idle queue) | ⚠️ **Corrected:** 102 ms, no blank view, but again with a warm cache, and on this PC the idle prefetch was not running at all (#167) |
 | 151 | Unit tests incl. 11 new (`tests/perf.test.js`) | ✅ 146/146 in Chromium, Firefox and WebKit (CI run 47005325119) |
 | 152 | Eyebrows on every page and the drawer use the brand typography (family, 750, 0.14em) | ✅ checked on every route at every size by the driver; unit test forbids per-page overrides |
 | 153 | Responsive sweep: 21 routes × 12 sizes (1920×1080, 1600×900, 1440×900, 1366×768, 1280×800, 1024×768, 768×1024, 820×1180, 430×932, 390×844, 375×812, 360×800) + mobile nav drawer | ❌ 360×800: IR-2026-004 chain-of-custody table 3 px too wide (page scrolled sideways) → ✅ table scrolls inside its card; all sizes pass |
@@ -279,7 +279,9 @@ Branch `feature/typography-performance`, pull request #3. Timings were measured 
 | 164 | CI responsive sweep now checks every tab, not just the default one | ✅ the Coverage-table bug escaped because it was on a non-default tab |Not covered: Safari itself (no macOS here; CI's WebKit engine is the closest stand-in), real phones and tablets (sizes were emulated), and certificate or image-enlargement features (Sentinel X has none).
 | 165 | CI WebKit: browser download stalled 30 min on GitHub's runner (before any test ran) | Infrastructure → cancelled and re-ran the job; download then took normal time |
 | 166 | CI WebKit (Safari engine) at 360–430 px: Detections Rule playground dropdown sized to its longest option (365 px), page scrolled sideways up to 43 px | ❌ real Safari/iPhone bug; Chromium and Firefox shrink selects → first fix (`min-width: 0; max-width: 100%`) not enough: CI showed the page still 403 px = dropdown offset + its option text, so WebKit counts the text as page width → `overflow: hidden` on the select was ignored by WebKit too → select wrapped in `.select-clip` (an ordinary clipping box): WebKit page overflow gone; a first version used a 3 px negative margin that the overflow check rightly flagged → no margin, focus ring drawn inside the edge |## Not yet performed
-
+| 167 | Cold-cache timing on live v1.2 (fresh browser profile per run; Chrome; this PC: 2 CPU threads) | ❌ idle prefetch never ran: 2 threads set `html.perf-lite` (meant for the animation) and prefetch was skipped on perf-lite. After 2.5 s: slowest 806–922 ms, 63 requests at click time, 6.8–7.9 s for 19 pages |
+| 168 | Fix: prefetch skipped only on data-saver / 2G; all module code requested in the first idle moment; modules warmed 3 at a time (1 on perf-lite); unit tests for both | ✅ CI on pull request #4 (Chromium, Firefox, WebKit) |
+| 169 | Cold-cache timing on Deploy Preview 4, same script and PC | ✅ after 2.5 s: slowest 675 ms, 23 requests, 4.2 s for 19 pages; after 6 s: slowest 409 ms, 15 requests, 2.2 s for 19 pages (live v1.2 same day: 922 ms, 63 requests, 6.8 s). SOC's 409 ms had 0 requests: drawing its dashboard on 2 threads while prefetch work continues |
 | Check | Phase |
 |---|---|
 | Verify docs.zeek.org and docs.suricata.io manually in a normal browser (automated access is challenged) | ⏳ manual |
