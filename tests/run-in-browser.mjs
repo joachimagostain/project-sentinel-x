@@ -122,6 +122,10 @@ for (const [w, h] of SIZES) {
         return b.width > 0 && b.right > vw + 1 && !scrollsX(el);
       });
       for (const el of offenders.slice(0, 3)) out.push(`past right edge: <${el.tagName.toLowerCase()} class="${el.className}"> ${(el.textContent || '').trim().slice(0, 40)}`);
+      // Text wider than its own box (an unbreakable string) overflows even when the box itself fits.
+      const spill = [...document.querySelectorAll('#view *')].filter((el) => shown(el) && !el.closest('svg') && getComputedStyle(el).overflowX === 'visible' && el.scrollWidth > el.clientWidth + 1 && el.clientWidth > 0 && !scrollsX(el));
+      const leaves = spill.filter((el) => !spill.some((o) => o !== el && el.contains(o)));
+      for (const el of leaves.slice(0, 3)) out.push(`text overflows its box (${el.scrollWidth} > ${el.clientWidth}): <${el.tagName.toLowerCase()} class="${el.className}"> ${(el.textContent || '').trim().slice(0, 40)}`);
       const h1 = document.querySelector('#view h1');
       if (!h1 || !shown(h1)) out.push('no visible h1');
       const brand = getComputedStyle(document.querySelector('.brand-name')).fontFamily;
@@ -136,11 +140,13 @@ for (const [w, h] of SIZES) {
   if (w < 961) {
     await page.goto(`${base}/#/`);
     await page.click('#nav-toggle');
-    await new Promise((res) => setTimeout(res, 350));
-    const drawer = await page.evaluate(() => {
+    // The drawer slides in (220 ms CSS transition); allow up to 1.5 s for slow headless engines.
+    const drawerState = () => page.evaluate(() => {
       const s = document.getElementById('sidebar'), b = s.getBoundingClientRect();
       return { open: document.getElementById('nav-toggle').getAttribute('aria-expanded') === 'true', inside: b.left >= -1 && b.right <= document.documentElement.clientWidth + 1, visible: getComputedStyle(s).visibility !== 'hidden' };
     });
+    let drawer = await drawerState();
+    for (let i = 0; i < 15 && !(drawer.open && drawer.inside && drawer.visible); i++) { await new Promise((res) => setTimeout(res, 100)); drawer = await drawerState(); }
     if (!drawer.open || !drawer.inside || !drawer.visible) problems.push(`${w}x${h} navigation drawer: ${JSON.stringify(drawer)}`);
     await page.keyboard.press('Escape');
     await new Promise((res) => setTimeout(res, 300));

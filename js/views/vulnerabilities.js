@@ -190,7 +190,7 @@ export async function renderVulnerability(view, { params }) {
         c.notes ? [el('h3', { class: 'chart-title' }, 'Notes'), el('p', { class: 'kev-notes' }, c.notes)] : null),
       el('section', { class: 'card', 'aria-labelledby': 'cvss-h' },
         el('h2', { id: 'cvss-h' }, 'CVSS breakdown'),
-        cv ? el('p', { class: 'mono kpi-sub' }, cv.vector) : el('p', { class: 'bar-empty' }, 'No CVSS vector available.'),
+        cv ? el('p', { class: 'mono kpi-sub cvss-vector' }, cv.vector) : el('p', { class: 'bar-empty' }, 'No CVSS vector available.'),
         parsed ? el('table', { class: 'kbd-table' }, el('caption', { class: 'visually-hidden' }, 'CVSS base metrics'),
           el('thead', null, el('tr', null, el('th', { scope: 'col' }, 'Metric'), el('th', { scope: 'col' }, 'Value'))),
           el('tbody', null, parsed.metrics.map((m) => el('tr', null, el('td', null, `${m.name} (${m.key})`), el('td', null, `${m.label} (${m.value})`))))) : null)),

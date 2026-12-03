@@ -108,7 +108,7 @@ h3.chart-title { margin-top: 16px; }
 .bar-empty { color: var(--text-3); font-size: .85rem; padding: 8px; margin: 0; }
 
 /* ---------- Mini stats & feed ---------- */
-.mini-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-bottom: 16px; }
+.mini-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(84px, 1fr)); gap: 8px; margin-bottom: 16px; } /* 4 across when they fit; 2 x 2 in narrow panels (labels overflowed at 1024 px) */
 .mini-stat { border: 1px solid var(--line); border-radius: var(--r-md); padding: 10px; display: flex; flex-direction: column; gap: 2px; }
 .mini-stat-v { font: 700 1.3rem var(--font-mono); color: currentColor; }
 .mini-stat-l { font-size: .72rem; color: var(--text-3); line-height: 1.3; }

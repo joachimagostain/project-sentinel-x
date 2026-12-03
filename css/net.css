@@ -5,6 +5,7 @@
 
 .kpi-value.kpi-date { font-size: 1.15rem; }
 .kev-notes { font-size: .82rem; overflow-wrap: anywhere; color: var(--text-3); }
+.cvss-vector { overflow-wrap: anywhere; } /* one unbreakable string; with wider fonts it overflowed 360–375 px phones */
 .ref-list a { font-size: .82rem; }
 
 /* ---------- Segmented control ---------- */
