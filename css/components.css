@@ -120,8 +120,7 @@
 .hero h1 { margin-bottom: 12px; }
 .hero h1 .accent { color: var(--cyan); text-shadow: 0 0 24px var(--accent-glow); }
 .hero-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 8px; }
-/* Overview title and tagline use the brand wordmark's typography (tokens in main.css). */
-.hero .eyebrow { font-family: var(--font-brand); font-weight: var(--brand-weight); letter-spacing: var(--brand-tracking); }
+/* Overview tagline uses the brand wordmark's typography (tokens in main.css); the eyebrow gets it from .eyebrow. */
 .tagline { font: var(--brand-weight) .9rem var(--font-brand); color: var(--text-2); letter-spacing: var(--brand-tracking); }
 
 /* ---------- Notices ---------- */
