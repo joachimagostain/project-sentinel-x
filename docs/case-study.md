@@ -1,7 +1,7 @@
 # Case study: Joachim's Sentinel X
 
 **A security operations demonstration platform, built and verified like production software.**
-Live: <https://joachimcybersec-project.netlify.app> · Source: <https://github.com/joachimcybersec/project-sentinel-x>
+Live: <https://joachimcybersecurity.netlify.app> · Source: <https://github.com/joachimagostain/project-sentinel-x>
 
 Every figure below comes from the repository or its test records ([testing.md](testing.md)). Nothing here
 describes a real organisation, a real incident or a live integration.

@@ -4,7 +4,7 @@
  */
 import { el, provenanceBadge, PROVENANCE_HELP } from '../utils/dom.js';
 
-const REPO = 'https://github.com/joachimcybersec/project-sentinel-x';
+const REPO = 'https://github.com/joachimagostain/project-sentinel-x';
 
 // A five-minute path through one alert, end to end (mirrors docs/demo-guide.md).
 const TOUR = [

@@ -2,6 +2,11 @@
 
 Versions follow the build phases. Dates are UTC.
 
+## 1.2.2 — 2026-12-03 · New home
+- Moved to <https://github.com/joachimagostain/project-sentinel-x> and <https://joachimcybersecurity.netlify.app>:
+  repo links, README badge, link-preview tags, About page and demo guide updated. Full history kept.
+- The previous repo (joachimcybersec/project-sentinel-x) and site stay online, unchanged, as a backup
+
 ## 1.2.1 — 2026-12-03 · Background prefetch on every device
 - Background prefetch is skipped only on data-saver or 2G connections, no longer on slower CPUs (it never ran on 2-thread PCs)
 - Starts sooner and runs in parallel: all module code requested in the first idle moment, modules warmed 3 at a time (1 on low-end devices)

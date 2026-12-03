@@ -2,13 +2,13 @@
 
 **Cybersecurity Intelligence & Security Operations Platform** — *Detect. Investigate. Understand. Defend.*
 
-[![CI](https://github.com/joachimcybersec/project-sentinel-x/actions/workflows/ci.yml/badge.svg)](https://github.com/joachimcybersec/project-sentinel-x/actions/workflows/ci.yml)
+[![CI](https://github.com/joachimagostain/project-sentinel-x/actions/workflows/ci.yml/badge.svg)](https://github.com/joachimagostain/project-sentinel-x/actions/workflows/ci.yml)
 
 A demonstration platform showing how security teams monitor telemetry, investigate incidents, engineer
 detections and act on threat intelligence. Every dataset is labelled **Simulated**, **Documented** (cited
 public source) or **Lab result**. It does not ingest live telemetry from any organisation.
 
-**Live demo:** <https://joachimcybersec-project.netlify.app> ·
+**Live demo:** <https://joachimcybersecurity.netlify.app> ·
 **Case study:** [docs/case-study.md](docs/case-study.md) ·
 **Demo walkthrough:** [docs/demo-guide.md](docs/demo-guide.md)
 

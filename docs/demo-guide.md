@@ -3,7 +3,7 @@
 A script for presenting Sentinel X live: a **5-minute** path for a screening call, and a **15-minute** path
 for a technical interview. Links go to the live site.
 
-Base URL: <https://joachimcybersec-project.netlify.app>
+Base URL: <https://joachimcybersecurity.netlify.app>
 
 ## Before you present
 
@@ -18,11 +18,11 @@ Base URL: <https://joachimcybersec-project.netlify.app>
 
 | Step | Open | Show | Say |
 |---|---|---|---|
-| 1 | [Overview](https://joachimcybersec-project.netlify.app/#/) | The provenance legend (Simulated / Documented / Lab result) | "Nothing here pretends to be live. Every number says where it came from." |
-| 2 | [SOC dashboard](https://joachimcybersec-project.netlify.app/#/soc) | Click the **Critical** KPI tile, then open an event in the drawer | "Tiles, legends and bars are all filters; the charts are hand-written SVG with data tables behind them." |
-| 3 | [IR-2026-004 ransomware](https://joachimcybersec-project.netlify.app/#/incidents/IR-2026-004) | Lifecycle tracker, alert (COR-007), timeline; click **Open in SIEM: host:FS-02** | "The case is tied to raw evidence, not just narrated." |
-| 4 | [SIEM, host:FS-02](https://joachimcybersec-project.netlify.app/#/siem?q=host%3AFS-02) | The `vssadmin delete shadows` line; expand it to show the parsed, normalised fields | "These are raw lines in seven formats, parsed and normalised in the browser." |
-| 5 | [Shadow-copy deletion rule](https://joachimcybersec-project.netlify.app/#/detections/shadow-copy-deletion) | The Sigma YAML and the logs it matches | "The rule actually runs against the same logs. Tests require each rule to match exactly its expected lines, and `sigma check` runs in CI." |
+| 1 | [Overview](https://joachimcybersecurity.netlify.app/#/) | The provenance legend (Simulated / Documented / Lab result) | "Nothing here pretends to be live. Every number says where it came from." |
+| 2 | [SOC dashboard](https://joachimcybersecurity.netlify.app/#/soc) | Click the **Critical** KPI tile, then open an event in the drawer | "Tiles, legends and bars are all filters; the charts are hand-written SVG with data tables behind them." |
+| 3 | [IR-2026-004 ransomware](https://joachimcybersecurity.netlify.app/#/incidents/IR-2026-004) | Lifecycle tracker, alert (COR-007), timeline; click **Open in SIEM: host:FS-02** | "The case is tied to raw evidence, not just narrated." |
+| 4 | [SIEM, host:FS-02](https://joachimcybersecurity.netlify.app/#/siem?q=host%3AFS-02) | The `vssadmin delete shadows` line; expand it to show the parsed, normalised fields | "These are raw lines in seven formats, parsed and normalised in the browser." |
+| 5 | [Shadow-copy deletion rule](https://joachimcybersecurity.netlify.app/#/detections/shadow-copy-deletion) | The Sigma YAML and the logs it matches | "The rule actually runs against the same logs. Tests require each rule to match exactly its expected lines, and `sigma check` runs in CI." |
 
 Close with: *"135 tests pass in Chromium, Firefox and WebKit on every push, and the docs list what hasn't been
 verified yet."*
@@ -31,13 +31,13 @@ verified yet."*
 
 | Step | Open | Show | Say |
 |---|---|---|---|
-| 6 | [Network](https://joachimcybersec-project.netlify.app/#/network) | Switch between **As-was**, **Segmented** and **Zero Trust**; watch *attack steps blocked* versus *legitimate flows working* | "A control only counts if business traffic still works, so the simulator scores both." |
-| 7 | [Network](https://joachimcybersec-project.netlify.app/#/network) → **Packet explorer** tab | Choose **DNS TXT query: tunnelling pattern**; point at *checksum valid ✓*, then click a header field to highlight its bytes | "Real bytes with computed and verified checksums, not a picture of Wireshark." |
-| 8 | [SIEM correlation rules](https://joachimcybersec-project.netlify.app/#/siem) | Correlation rules tab; change a threshold and watch the matches update | "Tuning trades noise against missed detections, and you can see that trade here." |
-| 9 | [Volt Typhoon profile](https://joachimcybersec-project.netlify.app/#/threat-intel/volt-typhoon) | Numbered citations with dates; the *Analysis* box kept separate from sourced facts | "Fact and interpretation are kept apart, and a scheduled job re-checks the sources." |
-| 10 | [Vulnerabilities](https://joachimcybersec-project.netlify.app/#/vulnerabilities) | KEV, NVD and EPSS freshness; a CVE page with the CVSS breakdown | "Priority is explained, not a black box, and it's labelled a teaching model." |
+| 6 | [Network](https://joachimcybersecurity.netlify.app/#/network) | Switch between **As-was**, **Segmented** and **Zero Trust**; watch *attack steps blocked* versus *legitimate flows working* | "A control only counts if business traffic still works, so the simulator scores both." |
+| 7 | [Network](https://joachimcybersecurity.netlify.app/#/network) → **Packet explorer** tab | Choose **DNS TXT query: tunnelling pattern**; point at *checksum valid ✓*, then click a header field to highlight its bytes | "Real bytes with computed and verified checksums, not a picture of Wireshark." |
+| 8 | [SIEM correlation rules](https://joachimcybersecurity.netlify.app/#/siem) | Correlation rules tab; change a threshold and watch the matches update | "Tuning trades noise against missed detections, and you can see that trade here." |
+| 9 | [Volt Typhoon profile](https://joachimcybersecurity.netlify.app/#/threat-intel/volt-typhoon) | Numbered citations with dates; the *Analysis* box kept separate from sourced facts | "Fact and interpretation are kept apart, and a scheduled job re-checks the sources." |
+| 10 | [Vulnerabilities](https://joachimcybersecurity.netlify.app/#/vulnerabilities) | KEV, NVD and EPSS freshness; a CVE page with the CVSS breakdown | "Priority is explained, not a black box, and it's labelled a teaching model." |
 | 11 | DevTools console on any page | Run `document.body.innerHTML = 'x'` and show the TypeError | "Trusted Types: the browser itself refuses HTML injection sinks. That's enforced by the CSP, not by convention." |
-| 12 | [About](https://joachimcybersec-project.netlify.app/#/about) and the GitHub repo | Design decisions; the Actions tab with green runs; `docs/testing.md` | "Every test claim links to a record of what was run, including what failed first." |
+| 12 | [About](https://joachimcybersecurity.netlify.app/#/about) and the GitHub repo | Design decisions; the Actions tab with green runs; `docs/testing.md` | "Every test claim links to a record of what was run, including what failed first." |
 
 If you're short of time, pick steps 6, 11 and 12. They show the deepest engineering in the least time.
 
