@@ -1,5 +1,5 @@
 import { test, assert } from './test-runner.js';
-import { ROUTE_DEPS, SEARCH_DATA, IDLE_ORDER, routeKey, createPrefetcher } from '../js/prefetch.js';
+import { ROUTE_DEPS, SEARCH_DATA, IDLE_ORDER, VIEW_FILES, routeKey, createPrefetcher, preloadModules } from '../js/prefetch.js';
 import { DATASETS } from '../js/data-service.js';
 
 const src = async (p) => (await fetch(p)).text();
@@ -76,7 +76,8 @@ test('prefetcher: memoises, loads view + datasets once, retries after a failure,
   let fail = true;
   const views = { soc: () => { calls.push('view:soc'); return Promise.resolve({}); } };
   const loadData = (n) => { calls.push('data:' + n); return n === 'telemetry' && fail ? Promise.reject(new Error('offline')) : Promise.resolve({}); };
-  const p = createPrefetcher({ views, loadData });
+  const preloads = [];
+  const p = createPrefetcher({ views, loadData, preload: (files) => preloads.push(...files) });
   assert.equal(await p.warm('/soc'), false, 'a failed warm-up reports false');
   assert.equal(p.isWarm('/soc'), false, 'and is forgotten so it can be retried');
   fail = false;
@@ -86,6 +87,36 @@ test('prefetcher: memoises, loads view + datasets once, retries after a failure,
   assert.equal(calls.length, n, 'a warm module is not fetched again');
   assert.equal(await p.warm('/no-such-module'), false);
   assert.ok(calls.includes('view:soc') && calls.includes('data:events') && calls.includes('data:telemetry'));
+  assert.ok(preloads.includes('js/views/soc.js') && preloads.includes('js/components/charts.js'), 'the view tree is preloaded');
+});
+
+test('preloadModules adds one modulepreload link per file, once', () => {
+  const doc = document.implementation.createHTMLDocument('t');
+  preloadModules(['js/zz-test-a.js', 'js/zz-test-b.js', 'js/zz-test-a.js'], doc);
+  preloadModules(['js/zz-test-b.js'], doc);
+  const links = [...doc.head.querySelectorAll('link[rel="modulepreload"]')].map((l) => l.getAttribute('href'));
+  assert.deepEqual(links, ['js/zz-test-a.js', 'js/zz-test-b.js']);
+});
+
+test('VIEW_FILES lists exactly each view module tree, minus the start-up graph', async () => {
+  async function graph(entry) {
+    const seen = new Set();
+    async function walk(rel) {
+      if (seen.has(rel)) return;
+      seen.add(rel);
+      const code = (await src('../' + rel)).replace(/\/\*[\s\S]*?\*\//g, '');
+      for (const m of code.matchAll(IMPORT_RE)) await walk(join(rel.split('/').slice(0, -1).join('/'), m[1] || m[2]));
+    }
+    await walk(entry);
+    return seen;
+  }
+  const boot = await graph('js/app.js');
+  const file = { about: 'about', components: 'components', soc: 'soc', threatIntel: 'threat-intel', attacks: 'attacks', incidents: 'incidents', siem: 'siem', detections: 'detections', vulnerabilities: 'vulnerabilities', network: 'network', tools: 'tools', knowledge: 'knowledge' };
+  assert.deepEqual(Object.keys(VIEW_FILES).sort(), Object.keys(file).sort());
+  for (const [k, f] of Object.entries(file)) {
+    const want = [...await graph(`js/views/${f}.js`)].filter((p) => !boot.has(p)).sort();
+    assert.deepEqual([...VIEW_FILES[k]].sort(), want, `VIEW_FILES.${k}`);
+  }
 });
 
 test('prefetcher: idle warm-up is skipped on low-end (perf-lite) devices', async () => {
@@ -94,7 +125,7 @@ test('prefetcher: idle warm-up is skipped on low-end (perf-lite) devices', async
   root.classList.add('perf-lite');
   try {
     let touched = false;
-    const p = createPrefetcher({ views: {}, loadData: () => { touched = true; return Promise.resolve(); } });
+    const p = createPrefetcher({ views: {}, loadData: () => { touched = true; return Promise.resolve(); }, preload: () => {} });
     assert.equal(await p.idle(), 'skipped');
     assert.equal(touched, false);
   } finally {
