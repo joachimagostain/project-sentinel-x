@@ -119,15 +119,27 @@ test('VIEW_FILES lists exactly each view module tree, minus the start-up graph',
   }
 });
 
-test('prefetcher: idle warm-up is skipped on low-end (perf-lite) devices', async () => {
+test('prefetcher: idle warm-up is skipped on data-saver and 2G connections only', async () => {
+  for (const [net, want] of [[{ saveData: true, effectiveType: '4g' }, 'skipped'], [{ saveData: false, effectiveType: '2g' }, 'skipped'], [{ saveData: false, effectiveType: 'slow-2g' }, 'skipped'], [{ saveData: false, effectiveType: '3g' }, 'done'], [{ saveData: false, effectiveType: '' }, 'done']]) {
+    let touched = false;
+    const p = createPrefetcher({ views: {}, loadData: () => { touched = true; return Promise.resolve(); }, preload: () => {}, network: () => net });
+    assert.equal(await p.idle(['tools']), want, JSON.stringify(net));
+    assert.equal(touched, want === 'done', `datasets loaded: ${JSON.stringify(net)}`);
+  }
+});
+
+test('prefetcher: idle preloads every module tree first, then warms all modules, also on perf-lite devices', async () => {
   const root = document.documentElement;
   const had = root.classList.contains('perf-lite');
-  root.classList.add('perf-lite');
+  root.classList.add('perf-lite'); // slower CPU: still prefetches (gently, one module at a time)
   try {
-    let touched = false;
-    const p = createPrefetcher({ views: {}, loadData: () => { touched = true; return Promise.resolve(); }, preload: () => {} });
-    assert.equal(await p.idle(), 'skipped');
-    assert.equal(touched, false);
+    const events = [];
+    const views = { soc: () => { events.push('import:soc'); return Promise.resolve({}); }, tools: () => { events.push('import:tools'); return Promise.resolve({}); } };
+    const p = createPrefetcher({ views, loadData: () => Promise.resolve({}), preload: (files) => events.push('preload:' + files.at(-1)), network: () => ({ saveData: false, effectiveType: '4g' }) });
+    assert.equal(await p.idle(['soc', 'tools']), 'done');
+    assert.ok(p.isWarm('/soc') && p.isWarm('/tools'), 'both modules warmed');
+    const firstImport = events.findIndex((e) => e.startsWith('import:'));
+    assert.ok(events.indexOf('preload:js/views/soc.js') < firstImport && events.indexOf('preload:js/views/tools.js') < firstImport, `all trees preloaded before any import: ${events.join(', ')}`);
   } finally {
     if (!had) root.classList.remove('perf-lite');
   }

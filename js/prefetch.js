@@ -82,7 +82,13 @@ export function routeKey(pathOrHref) {
  * @param {Object<string, () => Promise>} opts.views  view loaders (app.js `V`)
  * @param {(name: string) => Promise} [opts.loadData]  dataset loader (data-service `load`)
  */
-export function createPrefetcher({ views, loadData = load, preload = preloadModules }) {
+/** The visitor's connection hints (Network Information API; absent in some browsers → treated as fast). */
+function connectionHints() {
+  const c = navigator.connection;
+  return { saveData: !!(c && c.saveData), effectiveType: (c && c.effectiveType) || '' };
+}
+
+export function createPrefetcher({ views, loadData = load, preload = preloadModules, network = connectionHints }) {
   const warming = new Map(); // key → promise
 
   function warmKey(key, deps) {
@@ -114,17 +120,24 @@ export function createPrefetcher({ views, loadData = load, preload = preloadModu
     for (const type of ['pointerover', 'focusin', 'touchstart']) root.addEventListener(type, onIntent, { passive: true });
   }
 
-  /** Warm the remaining modules one by one in idle time; never on data-saver or low-end devices. */
+  /**
+   * Warm the other modules in the background after the first page is shown.
+   * Skipped only when the visitor asks to save data or is on a very slow (2G) connection:
+   * prefetching is network work, so slower CPUs (html.perf-lite) still benefit and still get it.
+   * First idle moment: every module's code is requested at once (small, fetched in parallel).
+   * Then modules are warmed (import + datasets) a few at a time: 3 in parallel, 1 on perf-lite.
+   */
   function idle(order = IDLE_ORDER) {
-    const root = document.documentElement;
-    const saveData = !!(navigator.connection && navigator.connection.saveData);
-    if (saveData || root.classList.contains('perf-lite')) return Promise.resolve('skipped');
-    const whenIdle = () => new Promise((res) => ('requestIdleCallback' in window ? window.requestIdleCallback(res, { timeout: 2000 }) : window.setTimeout(res, 300)));
+    const net = network();
+    if (net.saveData || /(^|-)2g$/.test(net.effectiveType)) return Promise.resolve('skipped');
+    const gentle = document.documentElement.classList.contains('perf-lite');
+    const whenIdle = () => new Promise((res) => ('requestIdleCallback' in window ? window.requestIdleCallback(res, { timeout: 500 }) : window.setTimeout(res, 100)));
     return (async () => {
-      for (const key of order) {
-        await whenIdle();
-        await warm('/' + key);
-      }
+      await whenIdle();
+      for (const key of order) { const v = ROUTE_DEPS[key] && ROUTE_DEPS[key].view; if (v && VIEW_FILES[v]) preload(VIEW_FILES[v]); }
+      const queue = [...order];
+      const worker = async () => { while (queue.length) { const key = queue.shift(); await whenIdle(); await warm('/' + key); } };
+      await Promise.all(Array.from({ length: gentle ? 1 : 3 }, worker));
       return 'done';
     })();
   }
